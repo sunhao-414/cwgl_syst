@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.demo.dao.UserInfoMapper">
+    <!--根据用户名查询客户信息 -->
+    <select id="getUserInfo" parameterType="com.example.demo.entity.UserInfo"
+            resultType="com.example.demo.entity.UserInfo">
+        select *
+        from user
+        <where>
+            <if test="id!=null">and id=#{id}</if>
+            <if test="username!=null and username.length>0">
+                and username=#{username}
+            </if>
+            <if test="password!=null and password.length>0">
+                and password=#{password}
+            </if>
+        </where>
+    </select>
+    <!--判断用户是否存在-->
+    <select id="userIsExisted" parameterType="com.example.demo.entity.UserInfo"
+            resultType="java.lang.Integer">
+        select count(*)
+        from user
+        where username = #{username}
+    </select>
+    <insert id="addUser" parameterType="com.example.demo.entity.UserInfo"
+            useGeneratedKeys="true" keyProperty="id">
+        insert into user(id, username, password, realname, roleid, houseid, photo)
+        values (#{id}, #{username}, #{password}, #{realname}, #{roleid}, #{houseid}, #{iconUrl})
+    </insert>
+    <!--    添加用户-->
+    <insert id="add" parameterType="com.example.demo.entity.UserInfo"
+            useGeneratedKeys="true" keyProperty="id">
+        insert into user(id, username, password, realname, roleid, houseid, photo)
+        values (#{id}, #{username}, #{password}, #{realname}, #{roleid}, #{houseid}, #{iconUrl})
+    </insert>
+    <!--    更新用户信息-->
+    <update id="update" parameterType="com.example.demo.entity.UserInfo">
+        update user
+        <set>
+            <if test="password!=null and password.length()>0">
+                password=#{password},
+            </if>
+            <if test="realname!=null and realname.length()>0">
+                realname=#{realname},
+            </if>
+            <if test="houseid!=null and houseid.length()>0">
+                houseid=#{houseid},
+            </if>
+            <if test="iconUrl!=null and iconUrl.length()>0">
+                iconUrl=#{iconUrl},
+            </if>
+            <if test="roleid !=null ">roleid = #{roleid},
+            </if>
+        </set>
+        where id=#{id}
+    </update>
+    <!--    删除用户-->
+    <delete id="delete">
+        delete
+        from user
+        where id = #{id}
+    </delete>
+    <!--    修改密码-->
+    <update id="changePassword">
+        update user
+        <set>
+            <if test="newPassword!=null and newPassword.length()>0">password = #{newPassword},</if>
+        </set>
+        where id=#{id}
+    </update>
+    <select id="getUsersByWhere" resultType="com.example.demo.entity.UserInfo"
+            parameterType="com.example.demo.entity.UserInfo">
+        SELECT *, rolename FROM user left join role on role.roleid = user.roleid
+        <where>
+            <if test="data.realname!=null">realname = #{data.realname})</if>
+            <if test="data.roleid!=null and data.roleid!=-1">and user.roleid = #{data.roleid}</if>
+            <if test="data.houseid!=null and data.houseid.length!=0">and houseid = #{data.houseid}</if>
+        </where>
+        order by user.roleid asc
+        limit #{beginIndex},#{pageSize}
+    </select>
+    <select id="getTotalByWhere" parameterType="com.example.demo.utils.PageModel"
+            resultType="java.lang.Integer">
+        select count(id) from user left join role on role.roleid = user.roleid
+        <where>
+            <if test="data.username!=null">
+                (username=#{data.username} or realname=#{data.realname)}
+            </if>
+            <if test="data.roleid!=null and data.roleid!=-1">
+                and user.roleid>=#{data.roleid}
+            </if>
+            <if test="data.houseid!=null and data.houseid.length()!=0">
+                houseid=#{data.houseid}
+            </if>
+        </where>
+    </select>
+    <select id="getAllRoles" parameterType="com.example.demo.entity.Role"
+            resultType="com.example.demo.entity.Role">
+        select *
+        from role
+    </select>
+    <select id="getRoles" resultType="com.example.demo.entity.Role" parameterType="com.example.demo.entity.Role">
+        select *
+        from role
+        where roleid != 1
+    </select>
+    <insert id="addRole" parameterType="com.example.demo.entity.Role" useGeneratedKeys="true"
+            keyProperty="rolrid">
+        insert into role(roleid, rolename)
+        VALUES (null, #{rolename})
+    </insert>
+    <update id="updateRole" parameterType="com.example.demo.entity.Role">
+        update role
+        set rolename=#{rolename}
+        where roleid = #{roleid}
+    </update>
+    <delete id="deleteRole">
+        delete
+        from role
+        where roleid = #{id}
+    </delete>
+    <select id="getRoleById" parameterType="com.example.demo.entity.Role">
+        select *
+        from role
+        where roleid = #{roleid}
+    </select>
+    <insert id="addHouseId" useGeneratedKeys="true" keyProperty="id">
+        insert into house
+        values (null, #{ownerid}, #{address})
+    </insert>
+    <delete id="deletePrivilege">
+        delete
+        from roleprivilieges
+        where roleid = #{id}
+    </delete>
+    <select id="getAllPrivilege" resultType="java.lang.String">
+        select privilegeID
+        from roleprivilieges
+        where roleid = #{id}
+    </select>
+    <select id="selectRoleByName" resultType="com.example.demo.entity.Role">
+        select *
+        from role
+        where rolename = #{name}
+          and roleid != #{id}
+    </select>
+    <select id="selectRoleByName1" resultType="com.example.demo.entity.Role">
+        select *
+        from role
+        where rolename = #{name}
+    </select>
+    <insert id="insertPrivileges">
+        insert into roleprivilieges
+        values (null, #{roleid}, #{id})
+    </insert>
+    <insert id="addRole1" parameterType="com.example.demo.entity.Role">
+        insert into role(roleid, rolename)
+        values (#{roleid}, #{rolename})
+    </insert>
+
+</mapper>

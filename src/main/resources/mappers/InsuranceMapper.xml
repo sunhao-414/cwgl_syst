@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- 设置为IUserDao接口方法提供sql语句配置 -->
+<mapper namespace="com.example.demo.dao.InsuranceMapper">
+    <insert id="add">
+        insert into insurance(id,insuranceno,`insurancename`,start,userid,end)
+          value(null,#{insuranceno},#{insurancename},#{start},#{userid},#{end})
+    </insert>
+    <update id="update">
+        update insurance
+        <set>
+            <if test="insuranceno!=null"> insuranceno = #{insuranceno}, </if>
+            <if test="insurancename!=null"> insurancename = #{insurancename}, </if>
+            <if test="start!=null"> start = #{start}, </if>
+            <if test="end!=null"> `end` = #{end},</if>
+        </set>
+        where id = #{id}
+    </update>
+    <delete id="del">
+        delete from insurance where id = #{id}
+    </delete>
+    <select id="findByWhere" resultType="com.example.demo.entity.Insurance" parameterType="com.example.demo.utils.PageModel">
+        select insurance.* , user.realname from insurance left join user on insurance.userid = user.id
+        <where>
+            <if test="data.houseid!=null"> and userid in (select id from user where houseid = #{data.houseid})</if>
+            <if test="data.insurancename!=null and data.insurancename != '' "> and insurance.insurancename like concat('%',#{data.insurancename},'%')</if>
+            <if test="data.userid!=null"> and insurance.userid = #{data.userid}</if>
+        </where>
+        order by start desc
+        limit #{beginIndex},#{pageSize}
+    </select>
+    <select id="getTotalByWhere" resultType="java.lang.Integer">
+        select count(insurance.id) from insurance left join user on insurance.userid = user.id
+        <where>
+            <if test="data.houseid!=null"> and userid in (select id from user where houseid = #{data.houseid})</if>
+            <if test="data.insurancename!=null and data.insurancename!= ''"> and insurance.insurancename like concat('%',#{data.insurancename},'%')</if>
+            <if test="data.userid!=null"> and insurance.userid = #{data.userid}</if>
+        </where>
+        order by start desc
+        limit #{beginIndex},#{pageSize}
+    </select>
+
+
+</mapper>

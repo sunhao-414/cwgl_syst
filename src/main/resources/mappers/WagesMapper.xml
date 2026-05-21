@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- 设置为IUserDao接口方法提供sql语句配置 -->
+<mapper namespace="com.example.demo.dao.WagesMapper">
+    <insert id="add">
+        INSERT INTO `wages`(`id`, `basewage`, `gradewage`, `performance`, `otherwage`, `fiveinsurance`, `tax`, `otherpayment`, `sumwage`, `userid`) VALUES (null, #{basewage}, #{gradewage}, #{performance}, #{otherwage}, #{fiveinsurance}, #{tax}, #{otherpayment}, #{sumwage}, #{userid});
+    </insert>
+    <update id="update">
+        update wages
+        <set>
+            <if test="basewage!=null"> basewage = #{basewage}, </if>
+            <if test="gradewage!=null"> gradewage = #{gradewage}, </if>
+            <if test="performance!=null"> performance = #{performance}, </if>
+            <if test="otherwage!=null"> otherwage = #{otherwage},</if>
+            <if test="fiveinsurance!=null"> fiveinsurance = #{fiveinsurance},</if>
+            <if test="tax!=null"> tax = #{tax},</if>
+            <if test="otherpayment!=null"> otherpayment = #{otherpayment},</if>
+            <if test="sumwage!=null"> sumwage = #{sumwage},</if>
+        </set>
+        where id = #{id}
+    </update>
+    <delete id="del">
+        delete from wages where id = #{id}
+    </delete>
+    <select id="findByWhere" resultType="com.example.demo.entity.Wages" parameterType="com.example.demo.utils.PageModel">
+        select wages.* , user.realname from wages left join user on wages.userid = user.id
+        <where>
+            <if test="data.houseid!=null"> and userid in (select id from user where houseid = #{data.houseid})</if>
+            <if test="data.userid!=null"> and wages.userid = #{data.userid}</if>
+        </where>
+        order by createtime desc
+        limit #{beginIndex},#{pageSize}
+    </select>
+    <select id="getTotalByWhere" resultType="java.lang.Integer">
+        select count(wages.id) from wages left join user on wages.userid = user.id
+        <where>
+            <if test="data.houseid!=null"> and userid in (select id from user where houseid = #{data.houseid})</if>
+            <if test="data.userid!=null"> and wages.userid = #{data.userid}</if>
+        </where>
+        order by createtime desc
+        limit #{beginIndex},#{pageSize}
+    </select>
+
+
+</mapper>

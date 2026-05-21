@@ -1,0 +1,39 @@
+spring:
+  #数据库连接相关
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    username: root
+    password: 123456
+    url: jdbc:mysql://localhost:3306/cwgl?serverTimezone=UTC&useUnicode=true&zeroDateTimeBehavior=convertToNull&autoReconnect=true&characterEncoding=UTF-8&useSSL=false
+  jpa:
+    database: mysql
+  mvc:
+    static-path-pattern: /static/**
+    throw-exception-if-no-handler-found: true
+  #关闭缓存
+  freemarker:
+    cache: false
+  groovy:
+    template:
+      cache: false
+  thymeleaf:
+    cache: false
+#日志
+logging:
+  level:
+    root: info
+    org:
+      springframeword:
+        web: info
+    com:
+      example:
+        demo: debug
+
+#mybatis相关
+mybatis:
+  mapper-locations: mappers/*.xml
+  type-aliases-package: com.example.demo.entity
+server:
+  resources:
+    #静态资源扫描
+    static-locations: classpath:/WEB-INF/resources/

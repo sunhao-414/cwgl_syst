@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- 设置为IUserDao接口方法提供sql语句配置 -->
+<mapper namespace="com.example.demo.dao.CardMapper">
+    <insert id="add">
+        insert into card(id,cardname,`type`,typename,userid,cardnum)
+          value(null,#{cardname},#{type},#{typename},#{userid},#{cardnum})
+    </insert>
+    <update id="update">
+        update card
+        <set>
+            <if test="cardname!=null"> cardname = #{cardname}, </if>
+            <if test="type!=null"> type = #{type}, </if>
+            <if test="typename!=null"> typename = #{typename}, </if>
+            <if test="cardnum!=null"> cardnum = #{cardnum},</if>
+        </set>
+        where id = #{id}
+    </update>
+    <delete id="del">
+        delete from card where id = #{id}
+    </delete>
+    <select id="findByWhere" resultType="com.example.demo.entity.Card" parameterType="com.example.demo.utils.PageModel">
+        select card.* , user.realname from card left join user on card.userid = user.id
+        <where>
+            <if test="data.houseid!=null"> and userid in (select id from user where houseid = #{data.houseid})</if>
+            <if test="data.type!=null"> and card.type = #{data.type}</if>
+            <if test="data.userid!=null"> and card.userid = #{data.userid}</if>
+        </where>
+        order by createtime desc
+        limit #{beginIndex},#{pageSize}
+    </select>
+    <select id="getTotalByWhere" resultType="java.lang.Integer">
+        select count(card.id) from card left join user on card.userid = user.id
+        <where>
+            <if test="data.houseid!=null"> and userid in (select id from user where houseid = #{data.houseid})</if>
+            <if test="data.type!=null"> and card.type = #{data.type}</if>
+            <if test="data.userid!=null"> and card.userid = #{data.userid}</if>
+        </where>
+        order by createtime desc
+        limit #{beginIndex},#{pageSize}
+    </select>
+
+
+</mapper>
